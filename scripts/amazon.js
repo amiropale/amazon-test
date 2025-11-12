@@ -90,12 +90,12 @@ function updateCartQuantity() {
   document.querySelector('.js-cart-quantity').innerHTML = cartQuantity;
 };
 
-document.querySelectorAll('.js-add-to-cart').forEach((button) => {
-  button.addEventListener('click', () => {
-    const { productId } = button.dataset;
-
-    addedMessage(productId);
-    addToCart(productId);
-    updateCartQuantity();
-  });
+document.querySelectorAll('.js-add-to-cart')
+  .forEach((button) => {
+    button.addEventListener('click', () => {
+      const { productId } = button.dataset;
+      addedMessage(productId);
+      addToCart(productId);
+      updateCartQuantity();
+    });
 });
