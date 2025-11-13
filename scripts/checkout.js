@@ -123,6 +123,7 @@ document.querySelectorAll('.js-update-quantity-link')
     link.addEventListener('click', () => {
       const { productId } = link.dataset;
 
-      console.log(productId);
+      const container = document.querySelector(`.js-cart-item-container-${productId}`);
+      container.classList.add('is-editing-quantity');
     });
   });
