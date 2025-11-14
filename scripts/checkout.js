@@ -1,4 +1,4 @@
-import { cart, removeFromCart, calculateCartQuantity } from '../data/cart.js';
+import { cart, removeFromCart, calculateCartQuantity, updateQuantity } from '../data/cart.js';
 import { products } from '../data/products.js';
 import { formatCurrency } from './utils/money.js';
 
@@ -132,14 +132,35 @@ document.querySelectorAll('.js-update-quantity-link')
 
   document.querySelectorAll('.js-save-quantity-link')
     .forEach((link) => {
+      const { productId } = link.dataset;
+      const quantityInput = document.querySelector(`.js-quantity-input-${productId}`);
+
       link.addEventListener('click', () => {
-        const { productId } = link.dataset;
+        handleUpdateQuantity(productId, quantityInput);
+      });
 
-        const quantityInput = document.querySelector(`.js-quantity-input-${productId}`);
-        const newQuantity = Number(quantityInput.value);
-        console.log(newQuantity)
-
-        const container = document.querySelector(`.js-cart-item-container-${productId}`);
-        container.classList.remove('is-editing-quantity');
+      quantityInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          handleUpdateQuantity(productId, quantityInput);
+        }
       });
     });
+
+    function handleUpdateQuantity(productId, quantityInput) {
+      const newQuantity = Number(quantityInput.value);
+
+      if (newQuantity < 0 || isNaN(newQuantity) || !Number.isInteger(newQuantity) || newQuantity > 999) {
+        alert('Quantity must be at least 0 and less than 1000');
+        return;
+      }
+
+      updateQuantity(productId, newQuantity);
+
+      const quantityLabel = document.querySelector(`.js-cart-item-container-${productId} .quantity-label`);
+      quantityLabel.innerHTML = newQuantity;
+
+      updateCartQuantity();
+
+      const container = document.querySelector(`.js-cart-item-container-${productId}`);
+      container.classList.remove('is-editing-quantity');
+    };
