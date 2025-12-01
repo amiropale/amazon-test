@@ -1,4 +1,4 @@
-import { cart, removeFromCart, calculateCartQuantity, updateQuantity } from '../data/cart.js';
+import { cart, removeFromCart, calculateCartQuantity, updateQuantity, updateDeliveryOption } from '../data/cart.js';
 import { products } from '../data/products.js';
 import { formatCurrency } from './utils/money.js';
 import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
@@ -86,7 +86,7 @@ function deliveryOptionsHTML(matchingProduct, cartItem) {
     const priceText = option.priceCents === 0 ? 'FREE Shipping' : `$${formatCurrency(option.priceCents)} - Shipping`;
 
     optionHTML += `
-      <div class="delivery-option">
+      <div class="delivery-option js-delivery-option" data-product-id="${matchingProduct.id}" data-delivery-option-id="${option.id}">
         <input type="radio" ${isChecked}
           class="delivery-option-input"
           name="delivery-option-${matchingProduct.id}">
@@ -136,37 +136,45 @@ document.querySelectorAll('.js-update-quantity-link')
     });
   });
 
-  document.querySelectorAll('.js-save-quantity-link')
-    .forEach((link) => {
-      const { productId } = link.dataset;
-      const quantityInput = document.querySelector(`.js-quantity-input-${productId}`);
+document.querySelectorAll('.js-save-quantity-link')
+  .forEach((link) => {
+    const { productId } = link.dataset;
+    const quantityInput = document.querySelector(`.js-quantity-input-${productId}`);
 
-      link.addEventListener('click', () => {
-        handleUpdateQuantity(productId, quantityInput);
-      });
-
-      quantityInput.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-          handleUpdateQuantity(productId, quantityInput);
-        }
-      });
+    link.addEventListener('click', () => {
+      handleUpdateQuantity(productId, quantityInput);
     });
 
-    function handleUpdateQuantity(productId, quantityInput) {
-      const newQuantity = Number(quantityInput.value);
-
-      if (newQuantity < 0 || isNaN(newQuantity) || !Number.isInteger(newQuantity) || newQuantity > 999) {
-        alert('Quantity must be at least 0 and less than 1000');
-        return;
+    quantityInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        handleUpdateQuantity(productId, quantityInput);
       }
+    });
+  });
 
-      updateQuantity(productId, newQuantity);
+document.querySelectorAll('.js-delivery-option')
+  .forEach((optionElement) => {
+    optionElement.addEventListener('click', () => {
+      const { productId, deliveryOptionId } = optionElement.dataset;
+      updateDeliveryOption(productId, deliveryOptionId);
+    });
+  });
 
-      const quantityLabel = document.querySelector(`.js-cart-item-container-${productId} .quantity-label`);
-      quantityLabel.innerHTML = newQuantity;
+function handleUpdateQuantity(productId, quantityInput) {
+  const newQuantity = Number(quantityInput.value);
 
-      updateCartQuantity();
+  if (newQuantity < 0 || isNaN(newQuantity) || !Number.isInteger(newQuantity) || newQuantity > 999) {
+    alert('Quantity must be at least 0 and less than 1000');
+    return;
+  }
 
-      const container = document.querySelector(`.js-cart-item-container-${productId}`);
-      container.classList.remove('is-editing-quantity');
-    };
+  updateQuantity(productId, newQuantity);
+
+  const quantityLabel = document.querySelector(`.js-cart-item-container-${productId} .quantity-label`);
+  quantityLabel.innerHTML = newQuantity;
+
+  updateCartQuantity();
+
+  const container = document.querySelector(`.js-cart-item-container-${productId}`);
+  container.classList.remove('is-editing-quantity');
+};
