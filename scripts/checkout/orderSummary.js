@@ -3,6 +3,7 @@ import { getProduct } from '../../data/products.js';
 import { formatCurrency } from '../utils/money.js';
 import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
 import { deliveryOptions, getDeliveryOption } from '../../data/deliveryOptions.js';
+import { renderPaymentSummary } from './paymentSummary.js';
 
 
 export function rendeOrderSummary() {
@@ -113,6 +114,7 @@ export function rendeOrderSummary() {
         const container = document.querySelector(`.js-cart-item-container-${productId}`);
         container.remove();
         updateCartQuantity();
+        renderPaymentSummary();
       });
     });
 
@@ -148,14 +150,15 @@ export function rendeOrderSummary() {
         const { productId, deliveryOptionId } = optionElement.dataset;
         updateDeliveryOption(productId, deliveryOptionId);
         rendeOrderSummary();
+        renderPaymentSummary();
       });
     });
 
   function handleUpdateQuantity(productId, quantityInput) {
     const newQuantity = Number(quantityInput.value);
 
-    if (newQuantity < 0 || isNaN(newQuantity) || !Number.isInteger(newQuantity) || newQuantity > 999) {
-      alert('Quantity must be at least 0 and less than 1000');
+    if (newQuantity <= 0 || isNaN(newQuantity) || !Number.isInteger(newQuantity) || newQuantity > 999) {
+      alert('Quantity must be at least 1 and less than 1000');
       return;
     }
 
@@ -165,6 +168,7 @@ export function rendeOrderSummary() {
     quantityLabel.innerHTML = newQuantity;
 
     updateCartQuantity();
+    renderPaymentSummary();
 
     const container = document.querySelector(`.js-cart-item-container-${productId}`);
     container.classList.remove('is-editing-quantity');
